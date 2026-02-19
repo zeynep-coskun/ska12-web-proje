@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr"><!--sayfa dili Türkçe-->
+<head>
+    <meta charset="UTF-8"><!--Türkçe karekterlerin doğru görünmesi için bu bölüm oluşturuldu-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><!--bu kısmı sayfa mobil uyumlu(responsive)olsun diye oluşturduk-->
+    <title>Sorumlu Tüketim Analizi</title><!--sayfanın en üst kısmında bulunan başlığı yazdık-->
+    
+    <style>
+        /* --- 1. TEMA AYARLARI VE DEĞİŞKENLER --- 
+           Renkleri burada tanımlayarak tüm formda tek bir merkezden yönetiyoruz. */
+        :root {
+            --primary-color: #2e7d32; /* Pozitif mesajlar için doğa yeşilini belirledik */
+            --bg-color: #b58900;    /* Sayfanın genel arka planı: Koyu Hardal Sarısı */
+            --card-bg: #fffbf0;     /* Form kutusunun iç rengi: Krem */
+            --text-color: #2c3e50;  /* Metinlerin genel koyuluğu */
+            --border-color: #d4a017; /* Süsleme ve ayırıcı çizgiler için altın/hardal tonu */
+        }
+
+        /* --- 2. SAYFA YERLEŞİMİ --- */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-color); /* Hardal sarısı arka plan */
+            margin: 0;
+            display: flex; /* İçeriği esnek kutu yapar */
+            justify-content: center; /* Formu yatayda tam ortalar */
+            padding: 40px 20px;
+        }
+
+        /* Formun beyaz/krem kutu çerçevesi */
+        .container {
+            background: var(--card-bg);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); /* Kutuya derinlik katan gölge */
+            border: 2px solid var(--border-color);
+        }
+
+        h2 { text-align: center; color: #4a3c00; margin-bottom: 10px; }
+        .sub-header { text-align: center; margin-bottom: 30px; font-style: italic; color: #7a6300; }
+
+        /* --- 3. SORU VE ŞIK TASARIMLARI --- */
+        .question-group {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed var(--border-color); /* Sorular arası kesikli ayırıcı çizgi */
+        }
+
+        .question-text {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #3e3300;
+        }
+
+        .option-item { margin-bottom: 12px; }
+
+        /* Kullanıcının tıkladığı seçenek alanının tasarımı */
+        label {
+            display: block;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #e0d0a0;
+            border-radius: 8px;
+            cursor: pointer; /* Fare ile üzerine gelince 'el' işareti çıkar */
+            transition: all 0.2s ease; /* Renk geçişini yumuşatır */
+        }
+
+        label:hover { background: #fff4d1; } /* Fare üzerine gelince şıkkı hafif sarı yapar */
+
+        /* Yuvarlak seçim butonunun rengini temaya uydurur */
+        input[type="radio"] { margin-right: 10px; accent-color: var(--primary-color); }
+
+        /* --- 4. CSS İLE ANLIK GERİ BİLDİRİM MANTIĞI --- 
+           Burada JavaScript yerine 'Kardeş Seçici' (~ işaretini) kullanıyoruz. */
+        
+        /* Geri bildirim mesajlarını başlangıçta gizli tutar */
+        .feedback {
+            display: none; 
+            margin-top: 10px;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out; /* Aşağı doğru süzülme animasyonu */
+        }
+
+        /* KRİTİK SATIR: Eğer radio butonu 'checked' (seçili) ise, 
+           onunla aynı seviyedeki '.feedback' divini görünür yap (display: block) */
+        input[type="radio"]:checked ~ .feedback {
+            display: block;
+        }
+
+        /* Mesajların önem derecesine göre renk tonları */
+        .pos { background: #e8f5e9; color: #1b5e20; border-left: 5px solid #2e7d32; } /* Pozitif/Yeşil */
+        .neu { background: #fff3e0; color: #e65100; border-left: 5px solid #fb8c00; } /* Nötr/Turuncu */
+        .neg { background: #ffebee; color: #b71c1c; border-left: 5px solid #d32f2f; } /* Negatif/Kırmızı */
+
+        /* Belirme animasyonunun detayları */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 5. BUTON TASARIMI --- */
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: #4a3c00;
+            color: #f7e08b;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover { background: #2e2600; }
+
+        footer { text-align: center; margin-top: 25px; font-size: 0.85em; color: #7a6300; }
+    </style>
+</head>
+<body>
+
+<div class="container"> <!-- sayfa içeriğini kapsayan ana alan için isim oluşturduk -->
+    <h2>Sorumlu Tüketim Testi</h2> <!-- test başlığı için başlık etiketi oluşturduk -->
+    <p class="sub-header">Seçimlerinizi yapın ve doğaya olan etkinizi anında görün.</p>
+
+    <form action="index.html" onsubmit="alert('Katılımınız için teşekkürler! Ana sayfaya dönülüyor.')"><!-- test formu için isim oluşturduk ve gönderildiğinde çalışacak uyarı mesajını tanımladık -->
+        
+        <div class="question-group"><!--soru ve seçeneklerini kapsayan alan için isim oluşturduk -->
+            <span class="question-text">1. Alışveriş yaparken yerel üreticileri mi seçersiniz?</span><!-- soru metni için isim oluşturduk -->
+            <div class="option-item"><!-- cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q1" id="q1a" required> <label for="q1a">Genellikle yerel pazarları seçerim.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback pos">Harika! Karbon ayak izinizi azaltıyor ve yerel ekonomiyi destekliyorsunuz.</div><!-- olumlu geri bildirim mesajı için isim oluşturduk -->
+            </div>
+            <div class="option-item"><!-- cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q1" id="q1b"> <label for="q1b">Fiyatı uygunsa fark etmez.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neu">Daha iyisi mümkün; ürünün geliş yolculuğu doğayı etkiler.</div>  <!-- nötr geri bildirim mesajı için isim oluşturduk -->
+            </div>
+            <div class="option-item"><!-- cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q1" id="q1c"> <label for="q1c">Sadece büyük zincir marketlerden alırım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neg">Uzun nakliye süreçleri çevre kirliliğine yol açar, yerelliği denemelisiniz.</div> <!-- olumsuz geri bildirim mesajı için isim oluşturduk -->
+            </div>
+        </div>
+
+        <div class="question-group"><!--soru ve seçeneklerini kapsayan alan için isim oluşturduk -->
+            <span class="question-text">2. Kıyafet alırken temel kriteriniz nedir?</span><!-- soru metni için isim oluşturduk -->
+            <div class="option-item"><!-- cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q2" id="q2a" required> <label for="q2a">Kaliteli ve uzun ömürlü olması.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback pos">Mükemmel! "Yavaş Moda" anlayışıyla tekstil atığını önlüyorsunuz.</div>
+            </div>
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q2" id="q2b"> <label for="q2b">Sadece o anki ihtiyacıma bakarım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neu">İhtiyaç listeniz olmadan alışverişe çıkmamayı deneyin.</div>
+            </div>
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q2" id="q2c"> <label for="q2c">Ucuz olsun, sık sık yeni şeyler alayım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neg">Hızlı moda sektörü su tüketiminin en büyük sebeplerinden biridir.</div>
+            </div>
+        </div>
+
+        <div class="question-group"><!--soru ve seçeneklerini kapsayan alan için isim oluşturduk -->
+            <span class="question-text">3. Evsel gıda israfı hakkındaki tutumunuz nedir?</span><!-- soru metni için isim oluşturduk -->
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q3" id="q3a" required> <label for="q3a">Artanları değerlendirir veya kompost yaparım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback pos">Sorumlu üretim ve tüketim kahramanısınız!</div>
+            </div>
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q3" id="q3b"> <label for="q3b">Bazen çöpe atmak zorunda kalıyorum.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neu">Porsiyon kontrolü yaparak çöpe giden gıdayı azaltabilirsiniz.</div>
+            </div>
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q3" id="q3c"> <label for="q3c">Doğrudan çöpe atarım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neg">Gıda israfı, dünyadaki açlık sorunuyla doğrudan ilişkilidir.</div>
+            </div>
+        </div>
+
+        <div class="question-group"><!--soru ve seçeneklerini kapsayan alan için isim oluşturduk -->
+            <span class="question-text">4. Plastik poşet ve tek kullanımlık ürünler?</span><!-- soru metni için isim oluşturduk -->
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q4" id="q4a" required> <label for="q4a">Kendi bez çantamı ve matarımı kullanırım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback pos">Okyanus dostu bir kahramansınız!</div>
+            </div>
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q4" id="q4b"> <label for="q4b">Unuttuğumda plastik alıyorum.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neu">Yanınızda her zaman bir bez torba bulundurmayı alışkanlık edinin.</div>
+            </div>
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q4" id="q4c"> <label for="q4c">Pratik olduğu için plastik kullanırım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neg">Plastiklerin doğada yok olması yüzyıllar sürer.</div>
+            </div>
+        </div>
+
+        <div class="question-group"><!--soru ve seçeneklerini kapsayan alan için isim oluşturduk -->
+            <span class="question-text">5. Dijital temizlik (gereksiz e-posta silme) yapar mısınız?</span><!-- soru metni için isim oluşturduk -->
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q5" id="q5a" required> <label for="q5a">Evet, veri merkezlerinin enerji tüketimini biliyorum.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback pos">Harika! En modern sürdürülebilirlik bilincine sahipsiniz.</div>
+            </div>
+            <div class="option-item"><!--cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q5" id="q5b"> <label for="q5b">Arada bir toplu silme yaparım.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neu">Düzenli yapıldığında karbon salınımını ciddi oranda düşürür.</div>
+            </div>
+            <div class="option-item"><!-- cevap seçeneği için isim oluşturduk -->
+                <input type="radio" name="q5" id="q5c"> <label for="q5c">Hayır, dijital verinin zararını bilmiyordum.</label><!-- seçenek için radio input oluşturduk ve açıklama ekledik -->
+                <div class="feedback neg">Her veri sunucularda saklanır ve enerji harcar. Hemen temizliğe başlayın!</div>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Testi Bitir ve Ana Sayfaya Dön</button><!-- testi gönderme butonu için isim oluşturduk -->
+    </form>
+
+    <footer>"Dünya, herkesin ihtiyacına yetecek kadarını sağlar, hırsına yetecek kadarını değil."</footer> <!--sayfa altı alıntı bölümü için isim oluşturduk -->
+</div>
+
+</body>
+</html>
